@@ -1,1 +1,2 @@
 pyobjc-framework-applicationservices==12.2.2
+certifi==2026.11.20
