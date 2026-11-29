@@ -8,14 +8,20 @@ ne donne pas le code, puisque c'est le serveur qui arbitre le temps.
 import json
 import os
 import secrets
+import ssl
 import subprocess
 import urllib.error
 import urllib.request
 from pathlib import Path
 
+import certifi
+
 KEYCHAIN_SERVICE = "com.utilities.prefs-token"
 KEYCHAIN_ACCOUNT = "device"
 STATE_PATH = Path.home() / "Library" / "Application Support" / "TempsDEcran" / "state.json"
+# py2app pointe SSL_CERT_FILE sur un fichier inexistant : sans ce bundle de CA
+# explicite, toute requête HTTPS échoue et l'app s'affiche « Hors ligne ».
+_SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
 def _baked_server() -> str | None:
     # Écrit à la compilation par setup.py. py2app pose RESOURCEPATH sur le
     # dossier Resources du bundle ; hors bundle, on cherche à côté de ce fichier.
@@ -98,7 +104,7 @@ def _request(method: str, path: str, body: dict | None = None, timeout: int = 8)
         headers={"Content-Type": "application/json", "X-Device-Token": device_token()},
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=_SSL_CONTEXT) as resp:
             return json.loads(resp.read())
     except urllib.error.HTTPError as e:
         payload = json.loads(e.read() or b"{}")

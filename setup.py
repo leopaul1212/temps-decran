@@ -98,6 +98,8 @@ setup(
                 # Sans ça l'app démarre sans Dock ni fenêtre au premier plan.
                 "LSUIElement": False,
             },
+            # Copié en dossier, pas zippé : certifi.where() doit renvoyer un vrai fichier.
+            "packages": ["certifi"],
             "excludes": ["tkinter", "_tkinter", "numpy", "PIL"],
         }
     },
